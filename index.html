@@ -21,6 +21,7 @@
   .game { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:88px; padding:18px 20px;
     background:var(--card); border:1px solid var(--line); border-radius:18px; color:var(--text); font-size:22px; font-weight:600; text-align:left; }
   .game small { display:block; margin-top:4px; font-size:13px; font-weight:400; color:var(--muted); }
+  a.game { text-decoration:none; }
   .game:active { background:#1d2638; }
   .chev { color:var(--accent); font-size:26px; }
 
@@ -46,10 +47,10 @@
   <button class="game" data-i="0">
     <span>MapTap<small>maptap.gg</small></span><span class="chev">&rsaquo;</span>
   </button>
+  <a class="game" href="https://www.krillion.io/" target="_blank" rel="noopener">
+    <span>Krillion<small>krillion.io (opens in a new tab)</small></span><span class="chev">&rsaquo;</span>
+  </a>
   <button class="game" data-i="1">
-    <span>Krillion<small>krillion.io</small></span><span class="chev">&rsaquo;</span>
-  </button>
-  <button class="game" data-i="2">
     <span>Wonderhop<small>wonderhop.io</small></span><span class="chev">&rsaquo;</span>
   </button>
 </div>
@@ -70,7 +71,6 @@
 <script>
   var GAMES = [
     { name: "MapTap",    url: "https://maptap.gg/" },
-    { name: "Krillion",  url: "https://www.krillion.io/", external: true },
     { name: "Wonderhop", url: "https://wonderhop.io/" }
   ];
   var menu = document.getElementById("menu"), viewer = document.getElementById("viewer"),
@@ -81,7 +81,6 @@
 
   function open(i) {
     var g = GAMES[i];
-    if (g.external) { window.open(g.url, "_blank", "noopener"); return; }
     if (!made[i]) {
       var f = document.createElement("iframe");
       f.src = g.url;
@@ -108,7 +107,7 @@
     menu.style.display = "flex";
   }
   document.getElementById("back").addEventListener("click", back);
-  Array.prototype.forEach.call(document.querySelectorAll(".game"), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll("button.game"), function (b) {
     b.addEventListener("click", function () { open(+b.dataset.i); });
   });
 </script>
