@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Games">
+<meta name="theme-color" content="#0b0f17">
+<style>
+  :root { --bg:#0b0f17; --card:#161d2b; --line:#263148; --text:#eef2f8; --muted:#8c99b0; --accent:#5aa9ff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; overflow:hidden; }
+  #menu { position:fixed; inset:0; padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 20px);
+    display:flex; flex-direction:column; gap:14px; overflow:auto; }
+  h1 { margin:0 0 6px; font-size:28px; }
+  p.sub { margin:0 0 10px; color:var(--muted); font-size:15px; }
+  .game { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:88px; padding:18px 20px;
+    background:var(--card); border:1px solid var(--line); border-radius:18px; color:var(--text); font-size:22px; font-weight:600; text-align:left; }
+  .game small { display:block; margin-top:4px; font-size:13px; font-weight:400; color:var(--muted); }
+  .game:active { background:#1d2638; }
+  .chev { color:var(--accent); font-size:26px; }
+
+  #viewer { position:fixed; inset:0; display:none; flex-direction:column; background:var(--bg); }
+  #bar { display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 6px) 12px 8px;
+    background:var(--card); border-bottom:1px solid var(--line); }
+  #bar button, #bar a { font:inherit; font-size:16px; color:var(--accent); background:none; border:0; padding:10px 12px;
+    text-decoration:none; border-radius:10px; }
+  #bar button:active, #bar a:active { background:#1d2638; }
+  #title { flex:1; text-align:center; font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #frames { position:relative; flex:1; }
+  iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; display:none; }
+  iframe.on { display:block; }
+  #hint { display:none; padding:10px 14px calc(env(safe-area-inset-bottom) + 10px); background:#2a2110; color:#ffd88a; font-size:14px; line-height:1.35; }
+  #hint a { color:#ffd88a; font-weight:600; }
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <h1>Daily games</h1>
+  <p class="sub">Tap a game. Use Back to return here.</p>
+  <button class="game" data-i="0">
+    <span>MapTap<small>maptap.gg</small></span><span class="chev">&rsaquo;</span>
+  </button>
+  <button class="game" data-i="1">
+    <span>Krillion<small>krillion.io</small></span><span class="chev">&rsaquo;</span>
+  </button>
+  <button class="game" data-i="2">
+    <span>Wonderhop<small>wonderhop.io</small></span><span class="chev">&rsaquo;</span>
+  </button>
+</div>
+
+<div id="viewer">
+  <div id="bar">
+    <button id="back">&lsaquo; Menu</button>
+    <div id="title"></div>
+    <a id="ext" href="#" target="_blank" rel="noopener">Safari</a>
+  </div>
+  <div id="frames"></div>
+  <div id="hint">
+    Nothing showing, or sharing / login not working? This site may refuse to run inside an app.
+    <a id="hintlink" href="#" target="_blank" rel="noopener">Open it in Safari instead</a>.
+  </div>
+</div>
+
+<script>
+  var GAMES = [
+    { name: "MapTap",    url: "https://maptap.gg/" },
+    { name: "Krillion",  url: "https://www.krillion.io/" },
+    { name: "Wonderhop", url: "https://wonderhop.io/" }
+  ];
+  var menu = document.getElementById("menu"), viewer = document.getElementById("viewer"),
+      frames = document.getElementById("frames"), title = document.getElementById("title"),
+      ext = document.getElementById("ext"), hint = document.getElementById("hint"),
+      hintlink = document.getElementById("hintlink");
+  var made = {}, timer = null;
+
+  function open(i) {
+    var g = GAMES[i];
+    if (!made[i]) {
+      var f = document.createElement("iframe");
+      f.src = g.url;
+      // No sandbox attribute, so the site keeps normal cookies and storage.
+      f.setAttribute("allow", "web-share; clipboard-write; fullscreen; autoplay; geolocation");
+      f.setAttribute("referrerpolicy", "origin");
+      f.dataset.i = i;
+      frames.appendChild(f);
+      made[i] = f;
+    }
+    Array.prototype.forEach.call(frames.children, function (c) { c.classList.toggle("on", c === made[i]); });
+    title.textContent = g.name;
+    ext.href = hintlink.href = g.url;
+    menu.style.display = "none";
+    viewer.style.display = "flex";
+    hint.style.display = "none";
+    clearTimeout(timer);
+    // The hint stays out of the way for a few seconds, then offers the Safari fallback.
+    timer = setTimeout(function () { hint.style.display = "block"; }, 6000);
+  }
+  function back() {
+    clearTimeout(timer);
+    viewer.style.display = "none";
+    menu.style.display = "flex";
+  }
+  document.getElementById("back").addEventListener("click", back);
+  Array.prototype.forEach.call(document.querySelectorAll(".game"), function (b) {
+    b.addEventListener("click", function () { open(+b.dataset.i); });
+  });
+</script>
+</body>
+</html>
