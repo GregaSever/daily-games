@@ -58,19 +58,19 @@
   <div id="bar">
     <button id="back">&lsaquo; Menu</button>
     <div id="title"></div>
-    <a id="ext" href="#" target="_blank" rel="noopener">Safari</a>
+    <a id="ext" href="#" target="_blank" rel="noopener">Browser</a>
   </div>
   <div id="frames"></div>
   <div id="hint">
     Nothing showing, or sharing / login not working? This site may refuse to run inside an app.
-    <a id="hintlink" href="#" target="_blank" rel="noopener">Open it in Safari instead</a>.
+    <a id="hintlink" href="#" target="_blank" rel="noopener">Open it in the browser instead</a>.
   </div>
 </div>
 
 <script>
   var GAMES = [
     { name: "MapTap",    url: "https://maptap.gg/" },
-    { name: "Krillion",  url: "https://www.krillion.io/" },
+    { name: "Krillion",  url: "https://www.krillion.io/", external: true },
     { name: "Wonderhop", url: "https://wonderhop.io/" }
   ];
   var menu = document.getElementById("menu"), viewer = document.getElementById("viewer"),
@@ -81,6 +81,7 @@
 
   function open(i) {
     var g = GAMES[i];
+    if (g.external) { window.open(g.url, "_blank", "noopener"); return; }
     if (!made[i]) {
       var f = document.createElement("iframe");
       f.src = g.url;
@@ -98,7 +99,7 @@
     viewer.style.display = "flex";
     hint.style.display = "none";
     clearTimeout(timer);
-    // The hint stays out of the way for a few seconds, then offers the Safari fallback.
+    // The hint stays out of the way for a few seconds, then offers the open-in-browser fallback.
     timer = setTimeout(function () { hint.style.display = "block"; }, 6000);
   }
   function back() {
